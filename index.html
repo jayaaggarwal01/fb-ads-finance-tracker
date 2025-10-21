@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FB Ads ROAS & Profit Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #7e22ce 50%, #1e1b4b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(168, 85, 247, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #d8b4fe;
+            font-size: 1.1rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .summary-label {
+            color: #d8b4fe;
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        .summary-value {
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .form-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            color: #d8b4fe;
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+        }
+
+        input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        input::placeholder {
+            color: rgba(216, 180, 254, 0.5);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            font-weight: 600;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .campaign-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .campaign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 24px;
+        }
+
+        .campaign-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .campaign-details {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.875rem;
+            color: #d8b4fe;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .metric-card {
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .metric-card.roas {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.2) 100%);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .metric-card.gross {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(22, 163, 74, 0.2) 100%);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .metric-card.net {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .metric-card.net.negative {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.2) 100%);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .metric-card.roi {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(147, 51, 234, 0.2) 100%);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+        }
+
+        .metric-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .metric-subtitle {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .performance-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        .badge-excellent {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .badge-good {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .badge-low {
+            background: rgba(234, 179, 8, 0.2);
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+
+        .badge-unprofitable {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 32px;
+        }
+
+        .info-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            color: #d8b4fe;
+            font-size: 0.875rem;
+        }
+
+        .info-item strong {
+            color: white;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 64px 20px;
+            color: #d8b4fe;
+        }
+
+        .empty-state svg {
+            margin: 0 auto 16px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-badge">
+                📊
+            </div>
+            <h1>FB Ads ROAS & Profit Calculator</h1>
+            <p class="subtitle">Track your ad spend, calculate ROAS, and measure real profits</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div id="summarySection" class="summary-grid" style="display: none;">
+            <div class="summary-card">
+                <div class="summary-label">Total Ad Spend</div>
+                <div class="summary-value" id="totalAdSpend">₹0.00</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Revenue</div>
+                <div class="summary-value" style="color: #4ade80;" id="totalRevenue">₹0.00</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Overall ROAS</div>
+                <div class="summary-value" style="color: #60a5fa;" id="overallROAS">0.00x</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Total Net Profit</div>
+                <div class="summary-value" id="totalNetProfit">₹0.00</div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="form-card">
+            <h2 class="form-title">➕ Add Campaign</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Campaign Name</label>
+                    <input type="text" id="campaignName" placeholder="e.g., Summer Sale 2024">
+                </div>
+                <div class="form-group">
+                    <label>Ad Spend (₹)</label>
+                    <input type="number" id="adSpend" placeholder="500">
+                </div>
+                <div class="form-group">
+                    <label>Revenue Generated (₹)</label>
+                    <input type="number" id="revenue" placeholder="2000">
+                </div>
+                <div class="form-group">
+                    <label>Cost of Goods Sold - COGS (₹)</label>
+                    <input type="number" id="cogs" placeholder="800">
+                </div>
+            </div>
+            <button class="btn" onclick="addCampaign()">➕ Calculate ROAS & Profit</button>
+        </div>
+
+        <!-- Campaigns List -->
+        <div id="campaignsList"></div>
+
+        <!-- Info Card -->
+        <div class="info-card">
+            <div class="info-title">📊 How It Works</div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>ROAS (Return on Ad Spend)</strong>
+                    Revenue ÷ Ad Spend<br>
+                    <span style="font-size: 0.75rem; opacity: 0.8;">Example: ₹2000 revenue ÷ ₹500 ad spend = 4x ROAS</span>
+                </div>
+                <div class="info-item">
+                    <strong>Gross Profit</strong>
+                    Revenue - Cost of Goods Sold<br>
+                    <span style="font-size: 0.75rem; opacity: 0.8;">Profit before ad costs</span>
+                </div>
+                <div class="info-item">
+                    <strong>Net Profit</strong>
+                    Revenue - COGS - Ad Spend<br>
+                    <span style="font-size: 0.75rem; opacity: 0.8;">Your actual profit after all costs</span>
+                </div>
+                <div class="info-item">
+                    <strong>ROI (Return on Investment)</strong>
+                    (Net Profit ÷ Ad Spend) × 100<br>
+                    <span style="font-size: 0.75rem; opacity: 0.8;">Percentage return on your ad investment</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let campaigns = [];
+
+        function calculateMetrics(campaign) {
+            const adSpend = parseFloat(campaign.adSpend) || 0;
+            const revenue = parseFloat(campaign.revenue) || 0;
+            const cogs = parseFloat(campaign.cogs) || 0;
+            
+            const roas = adSpend > 0 ? revenue / adSpend : 0;
+            const grossProfit = revenue - cogs;
+            const netProfit = revenue - cogs - adSpend;
+            const roi = adSpend > 0 ? ((netProfit / adSpend) * 100) : 0;
+            
+            return { roas, grossProfit, netProfit, roi };
+        }
+
+        function updateSummary() {
+            const totals = campaigns.reduce((acc, campaign) => {
+                const results = calculateMetrics(campaign);
+                return {
+                    totalAdSpend: acc.totalAdSpend + campaign.adSpend,
+                    totalRevenue: acc.totalRevenue + campaign.revenue,
+                    totalCogs: acc.totalCogs + campaign.cogs,
+                    totalNetProfit: acc.totalNetProfit + results.netProfit
+                };
+            }, { totalAdSpend: 0, totalRevenue: 0, totalCogs: 0, totalNetProfit: 0 });
+
+            const overallROAS = totals.totalAdSpend > 0 ? totals.totalRevenue / totals.totalAdSpend : 0;
+
+            if (campaigns.length > 0) {
+                document.getElementById('summarySection').style.display = 'grid';
+                document.getElementById('totalAdSpend').textContent = '₹' + totals.totalAdSpend.toFixed(2);
+                document.getElementById('totalRevenue').textContent = '₹' + totals.totalRevenue.toFixed(2);
+                document.getElementById('overallROAS').textContent = overallROAS.toFixed(2) + 'x';
+                
+                const netProfitElement = document.getElementById('totalNetProfit');
+                netProfitElement.textContent = '₹' + totals.totalNetProfit.toFixed(2);
+                netProfitElement.style.color = totals.totalNetProfit >= 0 ? '#4ade80' : '#f87171';
+            } else {
+                document.getElementById('summarySection').style.display = 'none';
+            }
+        }
+
+        function addCampaign() {
+            const name = document.getElementById('campaignName').value;
+            const adSpend = document.getElementById('adSpend').value;
+            const revenue = document.getElementById('revenue').value;
+            const cogs = document.getElementById('cogs').value;
+
+            if (!name || !adSpend || !revenue) {
+                alert('Please fill in Campaign Name, Ad Spend, and Revenue');
+                return;
+            }
+
+            const campaign = {
+                id: Date.now(),
+                name: name,
+                adSpend: parseFloat(adSpend) || 0,
+                revenue: parseFloat(revenue) || 0,
+                cogs: parseFloat(cogs) || 0
+            };
+
+            campaigns.push(campaign);
+            
+            // Clear form
+            document.getElementById('campaignName').value = '';
+            document.getElementById('adSpend').value = '';
+            document.getElementById('revenue').value = '';
+            document.getElementById('cogs').value = '';
+
+            renderCampaigns();
+            updateSummary();
+        }
+
+        function deleteCampaign(id) {
+            campaigns = campaigns.filter(c => c.id !== id);
+            renderCampaigns();
+            updateSummary();
+        }
+
+        function getPerformanceBadge(netProfit, roas) {
+            if (netProfit > 0 && roas >= 3) {
+                return '<span class="performance-badge badge-excellent">🎯 Excellent - Highly Profitable</span>';
+            } else if (netProfit > 0 && roas >= 2) {
+                return '<span class="performance-badge badge-good">✓ Good - Profitable Campaign</span>';
+            } else if (netProfit > 0) {
+                return '<span class="performance-badge badge-low">⚠ Profitable but Low Margin</span>';
+            } else {
+                return '<span class="performance-badge badge-unprofitable">✗ Unprofitable - Needs Optimization</span>';
+            }
+        }
+
+        function renderCampaigns() {
+            const listElement = document.getElementById('campaignsList');
+            
+            if (campaigns.length === 0) {
+                listElement.innerHTML = `
+                    <div class="empty-state">
+                        <svg width="64" height="64" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-4H8v-2h4V7h2v4h4v2h-4v4z"/>
+                        </svg>
+                        <p style="font-size: 1.1rem;">Add your first campaign to see ROAS and profit calculations</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listElement.innerHTML = campaigns.map(campaign => {
+                const results = calculateMetrics(campaign);
+                const netClass = results.netProfit >= 0 ? 'net' : 'net negative';
+                
+                return `
+                    <div class="campaign-card">
+                        <div class="campaign-header">
+                            <div>
+                                <div class="campaign-title">${campaign.name}</div>
+                                <div class="campaign-details">
+                                    <span>Ad Spend: ₹${campaign.adSpend.toFixed(2)}</span>
+                                    <span>Revenue: ₹${campaign.revenue.toFixed(2)}</span>
+                                    <span>COGS: ₹${campaign.cogs.toFixed(2)}</span>
+                                </div>
+                            </div>
+                            <button class="delete-btn" onclick="deleteCampaign(${campaign.id})">🗑️</button>
+                        </div>
+
+                        <div class="metrics-grid">
+                            <div class="metric-card roas">
+                                <div class="metric-label" style="color: #93c5fd;">📈 ROAS</div>
+                                <div class="metric-value">${results.roas.toFixed(2)}x</div>
+                                <div class="metric-subtitle" style="color: #bfdbfe;">₹${results.roas.toFixed(2)} per ₹1 spent</div>
+                            </div>
+
+                            <div class="metric-card gross">
+                                <div class="metric-label" style="color: #86efac;">💰 Gross Profit</div>
+                                <div class="metric-value" style="color: ${results.grossProfit >= 0 ? 'white' : '#f87171'}">₹${results.grossProfit.toFixed(2)}</div>
+                                <div class="metric-subtitle" style="color: #bbf7d0;">Revenue - COGS</div>
+                            </div>
+
+                            <div class="metric-card ${netClass}">
+                                <div class="metric-label" style="color: ${results.netProfit >= 0 ? '#6ee7b7' : '#fca5a5'};">💵 Net Profit</div>
+                                <div class="metric-value" style="color: ${results.netProfit >= 0 ? 'white' : '#f87171'}">₹${results.netProfit.toFixed(2)}</div>
+                                <div class="metric-subtitle" style="color: ${results.netProfit >= 0 ? '#a7f3d0' : '#fecaca'};">After all costs</div>
+                            </div>
+
+                            <div class="metric-card roi">
+                                <div class="metric-label" style="color: #c4b5fd;">📊 ROI</div>
+                                <div class="metric-value" style="color: ${results.roi >= 0 ? 'white' : '#f87171'}">${results.roi.toFixed(1)}%</div>
+                                <div class="metric-subtitle" style="color: #ddd6fe;">Return on investment</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                            ${getPerformanceBadge(results.netProfit, results.roas)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Enable Enter key to submit
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addCampaign();
+            }
+        });
+
+        // Initial render
+        renderCampaigns();
+    </script>
+</body>
+</html>
